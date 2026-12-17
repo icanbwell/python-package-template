@@ -58,7 +58,7 @@
 
 ## Dependencies & Build
 - Manage dependencies via uv and `pyproject.toml`.
-- If `pyproject.toml` changes, regenerate `uv.lock` with `make update`.
+- If `pyproject.toml` changes, regenerate `uv.lock` with `make lock` (use `make update` only to upgrade locked versions).
 
 ## Quick Start & Common Commands
 - `make init` – set up the local dev environment.

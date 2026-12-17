@@ -17,7 +17,8 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.13@sha256:b485bd65cc2cf1c9a93b3554012c9c37
 # Set the working directory inside the container
 WORKDIR /usr/src/{{cookiecutter.project_slug}}/
 
-# Copy dependency files. uv.lock* (glob) tolerates a missing lockfile on a fresh checkout.
+# Copy dependency files. The uv.lock* glob lets COPY succeed without a lockfile, but the
+# `uv export --frozen` below requires one: run `make lock` first on a fresh checkout.
 COPY pyproject.toml uv.lock* /usr/src/{{cookiecutter.project_slug}}/
 
 # Regenerate uv.lock when asked to (fresh checkout or explicit refresh), then install

@@ -3,7 +3,7 @@
 {{cookiecutter.package_description}}
 
 ## Quickstart
-- `make init` to set up the local dev environment.
+- `make init` to set up the local dev environment. This generates `uv.lock`; commit it (CI builds fail without it).
 - `make up` to start the Docker dev stack.
 - `make tests` to run tests in the dev container.
 

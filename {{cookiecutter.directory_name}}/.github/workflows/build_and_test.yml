@@ -61,8 +61,8 @@ jobs:
           DC_ASSET="docker-compose-linux-x86_64"
           DC_URL="https://github.com/docker/compose/releases/download/${DC_VERSION}/${DC_ASSET}"
           mkdir -p ~/.docker/cli-plugins/
-          curl -SL "${DC_URL}" -o /tmp/docker-compose
-          curl -SL "${DC_URL}.sha256" -o /tmp/docker-compose.sha256
+          curl -fSL "${DC_URL}" -o /tmp/docker-compose
+          curl -fSL "${DC_URL}.sha256" -o /tmp/docker-compose.sha256
           echo "$(cut -d' ' -f1 /tmp/docker-compose.sha256)  /tmp/docker-compose" | sha256sum -c -
           mv /tmp/docker-compose ~/.docker/cli-plugins/docker-compose
           chmod +x ~/.docker/cli-plugins/docker-compose
@@ -94,6 +94,9 @@ jobs:
       - name: tests
         run: |
           docker compose run --rm -v ${{ github.workspace }}/reports:/reports dev pytest . --tb=auto --junitxml=/reports/test-results.xml
+
+      - name: Verify package builds
+        run: make build
 
       - name: Upload pytest test results
         uses: actions/upload-artifact@v4
