@@ -2,17 +2,21 @@ LANG=en_US.utf-8
 
 export LANG
 
+.PHONY:ecr-login
+ecr-login: ## Logs docker in to the root-mirror ECR registry (needs AWS credentials for the services account)
+	aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 856965016623.dkr.ecr.us-east-1.amazonaws.com
+
 .PHONY:devdocker
-devdocker: ## Builds the docker for dev
+devdocker: ecr-login ## Builds the docker for dev
 	docker compose build
 
 .PHONY:lock
-lock: ## Regenerates uv.lock from pyproject.toml (also bootstraps it on a fresh checkout)
+lock: ecr-login ## Syncs uv.lock with pyproject.toml, keeping existing pins (also bootstraps it on a fresh checkout)
 	/bin/sh -c '\
-		trap "docker rm -f {{cookiecutter.package_name}}-lock-container >/dev/null 2>&1; docker rmi -f {{cookiecutter.package_name}}-lock-builder >/dev/null 2>&1" EXIT; \
-		docker build --build-arg RUN_UV_LOCK=true --target python_packages -t {{cookiecutter.package_name}}-lock-builder . && \
-		docker create --name {{cookiecutter.package_name}}-lock-container {{cookiecutter.package_name}}-lock-builder >/dev/null && \
-		docker cp {{cookiecutter.package_name}}-lock-container:/tmp/uv.lock ./uv.lock \
+		trap "docker rm -f {{cookiecutter.project_slug}}-lock-container >/dev/null 2>&1; docker rmi -f {{cookiecutter.project_slug}}-lock-builder >/dev/null 2>&1" EXIT; \
+		docker build --build-arg RUN_UV_LOCK=true --target python_packages -t {{cookiecutter.project_slug}}-lock-builder . && \
+		docker create --name {{cookiecutter.project_slug}}-lock-container {{cookiecutter.project_slug}}-lock-builder >/dev/null && \
+		docker cp {{cookiecutter.project_slug}}-lock-container:/tmp/uv.lock ./uv.lock \
 	'
 
 .PHONY:init

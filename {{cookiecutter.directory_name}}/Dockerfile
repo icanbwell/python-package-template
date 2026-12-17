@@ -21,13 +21,13 @@ WORKDIR /usr/src/{{cookiecutter.project_slug}}/
 # `uv export --frozen` below requires one: run `make lock` first on a fresh checkout.
 COPY pyproject.toml uv.lock* /usr/src/{{cookiecutter.project_slug}}/
 
-# Regenerate uv.lock when asked to (fresh checkout or explicit refresh), then install
+# Create or sync uv.lock (keeping existing pins) when asked to, then install
 # production dependencies only into the system Python (no virtualenv, no dev group --
 # pytest/mypy/ruff/bandit/twine stay out of this stage and everything built from it).
 # `uv sync` has no --system flag (it always manages a project venv), so we go through
 # `uv export` + `uv pip install --system` instead.
 # --frozen uses the lockfile as-is without updating it.
-RUN if [ "$RUN_UV_LOCK" = "true" ]; then rm -f uv.lock && uv lock; fi && \
+RUN if [ "$RUN_UV_LOCK" = "true" ]; then uv lock; fi && \
     uv export --frozen --no-emit-project --no-dev -o /tmp/requirements.txt && \
     uv pip install --system -r /tmp/requirements.txt && \
     rm -f /tmp/requirements.txt
